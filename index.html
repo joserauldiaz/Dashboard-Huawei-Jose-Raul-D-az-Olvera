@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Huawei - Estrategia</title>
+
+  <!-- TailwindCSS -->
+  <script src="https://ss.com</script>
+
+  <!-- React & Babel -->
+  https://unpkg.com/react@18/umd/react.production.min.js</script>
+  https://unpkg.com/react-dom@18/umd/react-dom.production.min.js</script>
+  https://unpkg.com/@babel/standalone/babel.min.js</script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    .metric-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border-radius: 12px;
+    }
+    .status-on-track { background-color: #10b981; }
+    .status-at-risk { background-color: #f59e0b; }
+    .status-off-track { background-color: #ef4444; }
+  </style>
+</head>
+
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { useState, useEffect } = React;
+
+// =====================================================
+// =============  DATOS DEL DASHBOARD  =================
+// =====================================================
+const dashboardData = {
+  estrategia: [
+    { id: 1, objetivo: "Incrementar Ingresos B2B en 25%", perspectiva: "Financiera", dueno: "Dir.Comercial", prioridad: 5, kpi: "Ingresos B2B", meta: 25, unidad: "%"},
+    { id: 2, objetivo: "Mejorar Experiencia Cliente B2B (CSAT>85)", perspectiva: "Cliente", dueno: "Dir.Exp.Cliente", prioridad: 5, kpi: "CSAT B2B", meta: 85, unidad: "score"},
+    { id: 3, objetivo: "Reducir costo operación mediante AI Ops en 20%", perspectiva: "Procesos", dueno: "Dir.Operaciones", prioridad: 4, kpi: "Reducción Costo Ops", meta: 20, unidad: "%"},
+    { id: 4, objetivo: "Aumentar capacitación en 5G/AI Ops en 30%", perspectiva: "Aprendizaje", dueno: "Dir.RRHH", prioridad: 3, kpi: "Horas formación", meta: 30, unidad: "%"}
+  ],
+
+  iniciativas: [
+    { id: "I-001", nombre: "Campaña FTTR SMB Q1", objetivoId: 1, valor: "Alto", esfuerzo: 7, alineacion: 90, estado: "OnTrack", avance: 65, bloqueos: "Ninguno", dueno: "Mkt B2B", inicio: "2026-01-15", fin: "2026-06-30" },
+    { id: "I-002", nombre: "AI Ops - Reducción MTTR", objetivoId: 3, valor: "Muy Alto", esfuerzo: 9, alineacion: 95, estado: "AtRisk", avance: 50, bloqueos: "Pendiente presupuesto", dueno: "Dir.NOC", inicio: "2026-02-01", fin: "2026-07-31" },
+    { id: "I-003", nombre: "Portal Self-Service B2B v2", objetivoId: 2, valor: "Alto", esfuerzo: 6, alineacion: 85, estado: "OnTrack", avance: 70, bloqueos: "Ninguno", dueno: "Prod.Digital", inicio: "2025-12-01", fin: "2026-05-30" },
+    { id: "I-004", nombre: "Certificación 5G Soporte", objetivoId: 4, valor: "Medio", esfuerzo: 5, alineacion: 75, estado: "OnTrack", avance: 80, bloqueos: "Ninguno", dueno: "RRHH", inicio: "2026-01-10", fin: "2026-04-30" },
+    { id: "I-005", nombre: "Expansión FTTR Colombia", objetivoId: 1, valor: "Muy Alto", esfuerzo: 8, alineacion: 88, estado: "OffTrack", avance: 30, bloqueos: "Retraso logístico", dueno: "Dir.Regional", inicio: "2026-01-05", fin: "2026-08-31" }
+  ],
+
+  okrs: [
+    {
+      objetivoOKR: "Escalar Ingresos B2B",
+      tipo: "Committed",
+      keyResults: [
+        { id: "KR1.1", nombre: "Contratos FTTR-SMB", meta: 15, baseline: 10, actual: 13, confianza: 80, score: 0.66 },
+        { id: "KR1.2", nombre: "Pipeline Q1 (MM USD)", meta: 8, baseline: 5, actual: 6.8, confianza: 70, score: 0.60 },
+        { id: "KR1.3", nombre: "Contratos 5G Corp", meta: 4, baseline: 0, actual: 4, confianza: 90, score: 0.80 }
+      ]
+    },
+    {
+      objetivoOKR: "Reducir Costos con AI-Ops",
+      tipo: "Committed",
+      keyResults: [
+        { id: "KR2.1", nombre: "AI-Ops en regiones", meta: 5, baseline: 0, actual: 3, confianza: 60, score: 0.60 },
+        { id: "KR2.2", nombre: "MTTR <2h", meta: 2, baseline: 4, actual: 2.5, confianza: 75, score: 0.75 },
+        { id: "KR2.3", nombre: "Automatización alarmas L1", meta: 70, baseline: 40, actual: 62, confianza: 80, score: 0.73 }
+      ]
+    }
+  ],
+
+  metricas: {
+    indiceAlineamiento: 61.6,
+    avanceOKR: 64.92,
+    iniciativasAlineadas: 80,
+    frescuraDatos: 44.44
+  }
+};
+
+
+// =====================================================
+// ============= COMPONENTE PRINCIPAL ==================
+// =====================================================
+function Dashboard() {
+  const [activeTab, setActiveTab] = useState("overview");
+
+  return (
+    <div className="min-h-screen p-6">
+      <div className="max-w-7xl mx-auto">
+
+        {/* HEADER */}
+        <div className="bg-white card p-6 mb-6">
+          <h1 className="text-4xl font-bold text-gray-800">Dashboard Huawei</h1>
+          <p className="text-gray-600">Estrategia & Alineamiento Dinámico</p>
+          <p className="text-sm text-purple-600 font-medium mt-2">
+            Autor: José Raúl Díaz Olvera
+          </p>
+        </div>
+
+        {/* MÉTRICAS PRINCIPALES */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+
+          <div className="metric-card p-6">
+            <div className="text-sm mb-2">Índice de Alineamiento</div>
+            <div className="text-4xl font-bold">{dashboardData.metricas.indiceAlineamiento}%</div>
+          </div>
+
+          <div className="metric-card p-6">
+            <div className="text-sm mb-2">Avance OKR</div>
+            <div className="text-4xl font-bold">{dashboardData.metricas.avanceOKR}%</div>
+          </div>
+
+          <div className="metric-card p-6">
+            <div className="text-sm mb-2">Iniciativas Alineadas</div>
+            <div className="text-4xl font-bold">{dashboardData.metricas.iniciativasAlineadas}%</div>
+          </div>
+
+          <div className="metric-card p-6">
+            <div className="text-sm mb-2">Frescura Datos</div>
+            <div className="text-4xl font-bold">{dashboardData.metricas.frescuraDatos}%</div>
+          </div>
+
+        </div>
+
+        {/* TABS */}
+        <div className="bg-white card mb-6">
+          <div className="flex border-b">
+            {["overview", "okrs", "initiatives"].map(tab => (
+              <button 
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-6 py-4 ${
+                  activeTab === tab 
+                  ? "border-b-2 border-purple-600 text-purple-600"
+                  : "text-gray-600"
+                }`}
+              >
+                {tab === "overview" && "📊 Visión General"}
+                {tab === "okrs" && "🎯 OKRs"}
+                {tab === "initiatives" && "🚀 Iniciativas"}
+              </button>
+            ))}
+          </div>
+
+          {/* CONTENIDO DE CADA TAB */}
+          <div className="p-6">
+
+            {/* ================= OVERVIEW ================= */}
+            {activeTab === "overview" && (
+              <div>
+                <h2 className="text-2xl font-bold mb-4">Estrategia BSC</h2>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                  {dashboardData.estrategia.map(obj => (
+                    <div className="card p-5 border-l-4 border-purple-600">
+                      <div className="font-semibold">{obj.objetivo}</div>
+                      <div className="text-sm text-gray-600">{obj.perspectiva}</div>
+                      <div className="text-right font-bold text-purple-600 mt-2">
+                        Meta: {obj.meta}{obj.unidad}
+                      </div>
+                    </div>
+                  ))}
+
+                </div>
+              </div>
+            )}
+
+            {/* ================= OKRS ================= */}
+            {activeTab === "okrs" && (
+              <div className="space-y-6">
+                {dashboardData.okrs.map(okr => (
+                  <div className="card p-6">
+                    <h3 className="text-xl font-bold">{okr.objetivoOKR}</h3>
+                    <span className="text-xs bg-purple-100 text-purple-700 px-3 py-1 rounded-full">
+                      {okr.tipo}
+                    </span>
+
+                    <div className="mt-4 space-y-4">
+                      {okr.keyResults.map(kr => (
+                        <div className="bg-gray-50 p-4 rounded-lg">
+                          <div className="flex justify-between">
+                            <span>{kr.nombre}</span>
+                            <span>{kr.actual}/{kr.meta}</span>
+                          </div>
+
+                          <div className="h-2 bg-purple-200 rounded mt-2">
+                            <div 
+                              style={{ width: `${kr.score * 100}%` }}
+                              className="h-full bg-purple-600 rounded"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* ================= INICIATIVAS ================= */}
+            {activeTab === "initiatives" && (
+              <div className="space-y-6">
+
+                {dashboardData.iniciativas.map(ini => (
+                  <div className="card p-6">
+
+                    <div className="flex justify-between">
+                      <div>
+                        <h3 className="font-bold text-lg">{ini.nombre}</h3>
+                        <p className="text-sm text-gray-600">Dueño: {ini.dueno}</p>
+                      </div>
+
+                      <span className={`px-3 py-1 text-white text-sm rounded-full 
+                        ${ini.estado === "OnTrack" ? "bg-green-600" : 
+                          ini.estado === "AtRisk" ? "bg-yellow-500" : "bg-red-600"}`}
+                      >
+                        {ini.estado}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-4 mt-4">
+                      <div>
+                        <p className="text-gray-600 text-sm">Avance</p>
+                        <p className="font-bold text-purple-600 text-xl">{ini.avance}%</p>
+                      </div>
+
+                      <div>
+                        <p className="text-gray-600 text-sm">Alineación</p>
+                        <p className="font-bold text-blue-600 text-xl">{ini.alineacion}</p>
+                      </div>
+
+                      <div>
+                        <p className="text-gray-600 text-sm">Período</p>
+                        <p className="text-sm">{ini.inicio} → {ini.fin}</p>
+                      </div>
+                    </div>
+
+                    {ini.bloqueos !== "Ninguno" && (
+                      <div className="mt-4 bg-red-50 border-l-4 border-red-500 p-3 rounded">
+                        <p className="text-red-600 text-sm"><strong>Bloqueo:</strong> {ini.bloqueos}</p>
+                      </div>
+                    )}
+
+                  </div>
+                ))}
+
+              </div>
+            )}
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
+// Render React App
+ReactDOM.render(<Dashboard />, document.getElementById("root"));
+
+</script>
+</body>
+</html>
